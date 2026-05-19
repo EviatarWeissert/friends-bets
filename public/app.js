@@ -1,0 +1,7 @@
+async function api(url, opts){const r=await fetch(url,opts);const j=await r.json().catch(()=>({}));if(!r.ok) throw new Error(j.error||'שגיאה');return j}
+function optionName(b,optId){const o=(b.options||[]).find(x=>String(x.id)===String(optId));return o?o.name:optId}
+async function load(){const user=await api('/api/me');me.textContent=`${user.username}: ${user.points} נק׳`;const data=await api('/api/bets');bets.innerHTML=data.map(b=>{const opts=(b.options||[]).map(o=>`${o.name} - יחס ${o.odds}`).join(' | ');const buttons=(b.options||[]).map(o=>`<button onclick="wager(${b.id},'${o.id}')">המר על ${o.name}</button>`).join('');return `<section class="card"><h2>${b.title}</h2><p>${b.status==='open'?'פתוח':'סגור'}</p><p>${opts}</p>${b.amount?`<b>הימרת ${b.amount} על ${optionName(b,b.chosen_option)}</b>`:b.status==='open'?`<input id="amt${b.id}" type="number" placeholder="נקודות">${buttons}`:''}</section>`}).join('')||'<p>אין הימורים כרגע</p>'}
+async function wager(id,opt){try{await api('/api/wager',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({betId:id,chosenOption:opt,amount:Number(document.getElementById('amt'+id).value)})});load()}catch(e){alert(e.message)}}
+async function bonus(){try{await api('/api/daily-bonus',{method:'POST'});load()}catch(e){alert(e.message)}}
+async function logout(){await api('/api/logout',{method:'POST'});location.href='/login.html'}
+load();
